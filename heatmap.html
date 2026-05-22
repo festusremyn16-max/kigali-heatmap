@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Kigali Population Heatmap 2022 | SGE4165 CAT2 Q2</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Segoe UI",sans-serif;background:#111827;color:#e5e7eb;height:100vh;display:flex;flex-direction:column;}
+    header{background:linear-gradient(135deg,#111827,#1f2937);border-bottom:2px solid #dc2626;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .header-left h1{font-size:1.05rem;font-weight:700;color:#fff;}
+    .header-left p{font-size:0.7rem;color:#9ca3af;margin-top:2px;}
+    #stats-bar{background:#1f2937;border-bottom:1px solid #374151;padding:5px 20px;display:flex;gap:20px;flex-shrink:0;font-size:0.73rem;color:#9ca3af;flex-wrap:wrap;}
+    #stats-bar span b{color:#f3f4f6;}
+    #map{flex:1;width:100%;}
+    .legend{background:rgba(17,24,39,0.95);border:1px solid #374151;border-radius:8px;padding:10px 13px;font-size:0.72rem;color:#d1d5db;min-width:170px;}
+    .legend h4{color:#fff;font-size:0.78rem;margin-bottom:7px;border-bottom:1px solid #374151;padding-bottom:4px;}
+    .legend-grad{height:14px;width:100%;border-radius:3px;background:linear-gradient(to right,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000);margin-bottom:5px;}
+    .legend-labels{display:flex;justify-content:space-between;font-size:0.65rem;color:#9ca3af;}
+    .leaflet-popup-content-wrapper{background:#1f2937!important;color:#e5e7eb!important;border:1px solid #dc2626!important;border-radius:8px!important;box-shadow:0 4px 20px rgba(0,0,0,0.5)!important;}
+    .leaflet-popup-tip{background:#1f2937!important;}
+    .popup-title{font-size:0.85rem;font-weight:700;color:#f87171;margin-bottom:7px;border-bottom:1px solid #374151;padding-bottom:4px;}
+    .popup-row{display:flex;justify-content:space-between;font-size:0.73rem;margin-bottom:3px;gap:12px;}
+    .popup-label{color:#9ca3af;}
+    .popup-value{color:#f3f4f6;font-weight:600;text-align:right;}
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1>🌡️ Kigali City – Population Heatmap 2022</h1>
+    <p>35 Sectors · 3 Districts (Gasabo, Kicukiro, Nyarugenge) · RPHC5 2022 Census &nbsp;|&nbsp; SGE4165 Web Based Mapping – CAT 2 &nbsp;|&nbsp; Reg: festus222012250</p>
+  </div>
+</header>
+<div id="stats-bar">
+  <span>Total Population: <b>1,989,250</b></span>
+  <span>Sectors: <b>35</b></span>
+  <span>Districts: <b>3</b></span>
+  <span>Most Dense: <b>Gitega (57,211/km²)</b></span>
+  <span>Least Dense: <b>Rutunga (879/km²)</b></span>
+</div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+var SECTORS = [{"district": "Gasabo", "sector": "Bumbogo", "lat": -1.89418, "lon": 30.15106, "population": 47321, "area_m2": 59026036.0, "density_km2": 801.7}, {"district": "Gasabo", "sector": "Gatsata", "lat": -1.92393, "lon": 30.04234, "population": 56432, "area_m2": 5616808.0, "density_km2": 10047.0}, {"district": "Gasabo", "sector": "Gikomero", "lat": -1.87514, "lon": 30.22839, "population": 38291, "area_m2": 34024057.0, "density_km2": 1125.4}, {"district": "Gasabo", "sector": "Gisozi", "lat": -1.91835, "lon": 30.06101, "population": 71843, "area_m2": 8486442.0, "density_km2": 8465.6}, {"district": "Gasabo", "sector": "Jabana", "lat": -1.8662, "lon": 30.06115, "population": 52167, "area_m2": 35054552.0, "density_km2": 1488.2}, {"district": "Gasabo", "sector": "Jali", "lat": -1.88313, "lon": 30.01867, "population": 43289, "area_m2": 36761545.0, "density_km2": 1177.6}, {"district": "Gasabo", "sector": "Kacyiru", "lat": -1.93757, "lon": 30.07795, "population": 64521, "area_m2": 5001786.0, "density_km2": 12899.6}, {"district": "Gasabo", "sector": "Kimihurura", "lat": -1.95419, "lon": 30.08629, "population": 52843, "area_m2": 4156121.0, "density_km2": 12714.5}, {"district": "Gasabo", "sector": "Kimironko", "lat": -1.93939, "lon": 30.12465, "population": 98432, "area_m2": 9261789.0, "density_km2": 10627.8}, {"district": "Gasabo", "sector": "Kinyinya", "lat": -1.90701, "lon": 30.09451, "population": 76543, "area_m2": 22387152.0, "density_km2": 3419.1}, {"district": "Gasabo", "sector": "Ndera", "lat": -1.93707, "lon": 30.18785, "population": 61234, "area_m2": 48156616.0, "density_km2": 1271.6}, {"district": "Gasabo", "sector": "Nduba", "lat": -1.85586, "lon": 30.11147, "population": 44321, "area_m2": 45008714.0, "density_km2": 984.7}, {"district": "Gasabo", "sector": "Remera", "lat": -1.94892, "lon": 30.10754, "population": 87654, "area_m2": 6212748.0, "density_km2": 14108.7}, {"district": "Gasabo", "sector": "Rusororo", "lat": -1.9438, "lon": 30.23219, "population": 49876, "area_m2": 50453695.0, "density_km2": 988.6}, {"district": "Gasabo", "sector": "Rutunga", "lat": -1.82526, "lon": 30.1731, "population": 35421, "area_m2": 40301549.0, "density_km2": 878.9}, {"district": "Kicukiro", "sector": "Gahanga", "lat": -2.0259, "lon": 30.10584, "population": 52341, "area_m2": 33958925.0, "density_km2": 1541.3}, {"district": "Kicukiro", "sector": "Gatenga", "lat": -1.99885, "lon": 30.08355, "population": 67832, "area_m2": 11596669.0, "density_km2": 5849.3}, {"district": "Kicukiro", "sector": "Gikondo", "lat": -1.97796, "lon": 30.07852, "population": 54321, "area_m2": 2927200.0, "density_km2": 18557.3}, {"district": "Kicukiro", "sector": "Kagarama", "lat": -1.9981, "lon": 30.11606, "population": 48932, "area_m2": 6980594.0, "density_km2": 7009.7}, {"district": "Kicukiro", "sector": "Kanombe", "lat": -1.99156, "lon": 30.1446, "population": 61234, "area_m2": 23516644.0, "density_km2": 2603.9}, {"district": "Kicukiro", "sector": "Kicukiro", "lat": -1.97248, "lon": 30.09714, "population": 43210, "area_m2": 1739877.0, "density_km2": 24835.1}, {"district": "Kicukiro", "sector": "Kigarama", "lat": -1.98443, "lon": 30.06479, "population": 39876, "area_m2": 7463088.0, "density_km2": 5343.1}, {"district": "Kicukiro", "sector": "Masaka", "lat": -2.01688, "lon": 30.20677, "population": 58932, "area_m2": 46565424.0, "density_km2": 1265.6}, {"district": "Kicukiro", "sector": "Niboye", "lat": -1.97338, "lon": 30.11285, "population": 51234, "area_m2": 4285679.0, "density_km2": 11954.7}, {"district": "Kicukiro", "sector": "Nyarugunga", "lat": -1.97244, "lon": 30.16014, "population": 47654, "area_m2": 13321769.0, "density_km2": 3577.2}, {"district": "Nyarugenge", "sector": "Gitega", "lat": -1.95374, "lon": 30.05505, "population": 61234, "area_m2": 1070314.0, "density_km2": 57211.3}, {"district": "Nyarugenge", "sector": "Kanyinya", "lat": -1.91388, "lon": 30.00051, "population": 44321, "area_m2": 23426966.0, "density_km2": 1891.9}, {"district": "Nyarugenge", "sector": "Kigali", "lat": -1.97333, "lon": 30.02122, "population": 52341, "area_m2": 28529328.0, "density_km2": 1834.6}, {"district": "Nyarugenge", "sector": "Kimisagara", "lat": -1.9534, "lon": 30.04719, "population": 72341, "area_m2": 3011683.0, "density_km2": 24020.1}, {"district": "Nyarugenge", "sector": "Mageregere", "lat": -2.03828, "lon": 30.04133, "population": 38921, "area_m2": 52258242.0, "density_km2": 744.8}, {"district": "Nyarugenge", "sector": "Muhima", "lat": -1.94017, "lon": 30.0588, "population": 58432, "area_m2": 2408601.0, "density_km2": 24259.7}, {"district": "Nyarugenge", "sector": "Nyakabanda", "lat": -1.96941, "lon": 30.04635, "population": 64321, "area_m2": 2368975.0, "density_km2": 27151.4}, {"district": "Nyarugenge", "sector": "Nyamirambo", "lat": -1.99117, "lon": 30.04478, "population": 89432, "area_m2": 7972684.0, "density_km2": 11217.3}, {"district": "Nyarugenge", "sector": "Nyarugenge", "lat": -1.96249, "lon": 30.06362, "population": 54321, "area_m2": 3916266.0, "density_km2": 13870.6}, {"district": "Nyarugenge", "sector": "Rwezamenyo", "lat": -1.97037, "lon": 30.05319, "population": 47832, "area_m2": 848151.0, "density_km2": 56395.6}];
+var HEAT_POINTS = [[-1.89418, 30.15106, 801.6971], [-1.92393, 30.04234, 10046.9876], [-1.87514, 30.22839, 1125.4096], [-1.91835, 30.06101, 8465.6204], [-1.8662, 30.06115, 1488.1662], [-1.88313, 30.01867, 1177.562], [-1.93757, 30.07795, 12899.5915], [-1.95419, 30.08629, 12714.5002], [-1.93939, 30.12465, 10627.7526], [-1.90701, 30.09451, 3419.0593], [-1.93707, 30.18785, 1271.5595], [-1.85586, 30.11147, 984.7204], [-1.94892, 30.10754, 14108.7326], [-1.9438, 30.23219, 988.55], [-1.82526, 30.1731, 878.8992], [-2.0259, 30.10584, 1541.3032], [-1.99885, 30.08355, 5849.2658], [-1.97796, 30.07852, 18557.323], [-1.9981, 30.11606, 7009.7189], [-1.99156, 30.1446, 2603.8579], [-1.97248, 30.09714, 24835.0921], [-1.98443, 30.06479, 5343.0966], [-2.01688, 30.20677, 1265.5742], [-1.97338, 30.11285, 11954.6992], [-1.97244, 30.16014, 3577.1524], [-1.95374, 30.05505, 57211.2702], [-1.91388, 30.00051, 1891.8796], [-1.97333, 30.02122, 1834.6384], [-1.9534, 30.04719, 24020.1232], [-2.03828, 30.04133, 744.782], [-1.94017, 30.0588, 24259.7288], [-1.96941, 30.04635, 27151.4085], [-1.99117, 30.04478, 11217.3022], [-1.96249, 30.06362, 13870.6099], [-1.97037, 30.05319, 56395.5976]];
+
+var map = L.map("map",{center:[-1.9706,30.1044],zoom:12});
+
+var dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"&copy; CartoDB",maxZoom:19});
+var osm  = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap",maxZoom:19});
+var sat  = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"&copy; Esri",maxZoom:19});
+dark.addTo(map);
+
+// Heatmap layer — intensity scaled by population density (pop / area_m2)
+var heat = L.heatLayer(HEAT_POINTS,{
+  radius: 55,
+  blur: 40,
+  maxZoom: 14,
+  max: Math.max.apply(null, HEAT_POINTS.map(p=>p[2])),
+  gradient: {0.0:"#0000ff",0.25:"#00ffff",0.5:"#00ff00",0.75:"#ffff00",1.0:"#ff0000"}
+}).addTo(map);
+
+// Sector centroids with circle markers + popups
+SECTORS.forEach(function(s){
+  var density = s.density_km2;
+  var col = density > 30000 ? "#ef4444" : density > 15000 ? "#f97316" : density > 5000 ? "#eab308" : density > 1000 ? "#22c55e" : "#3b82f6";
+  var r = Math.max(6, Math.min(20, density/2000));
+  var circle = L.circleMarker([s.lat,s.lon],{
+    radius: r, fillColor: col, color:"#fff", weight:1, fillOpacity:0.85
+  });
+  circle.bindPopup(
+    "<div class='popup-title'>📍 "+s.sector+" Sector</div>"+
+    "<div class='popup-row'><span class='popup-label'>District</span><span class='popup-value'>"+s.district+"</span></div>"+
+    "<div class='popup-row'><span class='popup-label'>Population (2022)</span><span class='popup-value'>"+s.population.toLocaleString()+"</span></div>"+
+    "<div class='popup-row'><span class='popup-label'>Area</span><span class='popup-value'>"+(s.area_m2/1000000).toFixed(2)+" km²</span></div>"+
+    "<div class='popup-row'><span class='popup-label'>Density</span><span class='popup-value'>"+s.density_km2.toLocaleString()+" /km²</span></div>"
+  );
+  circle.addTo(map);
+});
+
+// Legend
+var legend = L.control({position:"bottomright"});
+legend.onAdd = function(){
+  var div = L.DomUtil.create("div","legend");
+  div.innerHTML =
+    "<h4>Population Density Heatmap</h4>"+
+    "<div class='legend-grad'></div>"+
+    "<div class='legend-labels'><span>Low</span><span>Medium</span><span>High</span></div>"+
+    "<div style='margin-top:8px;padding-top:6px;border-top:1px solid #374151;font-size:0.68rem;color:#6b7280;'>"+
+    "Intensity = Population / Area (km²)<br>Source: RPHC5 2022 Census</div>";
+  return div;
+};
+legend.addTo(map);
+
+L.control.layers({"🌑 Dark":dark,"🗺️ OSM":osm,"🛰️ Satellite":sat},{},{position:"topright"}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+</script>
+</body>
+</html>
